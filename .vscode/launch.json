@@ -1,0 +1,1 @@
+{"version":"0.2.0","configurations":[{"name":"Reconstruct Controller","type":"debugpy","request":"launch","program":"${workspaceFolder}/reconstruct.py","console":"integratedTerminal"}]}

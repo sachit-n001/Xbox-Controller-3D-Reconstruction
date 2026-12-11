@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controller Landmarks in 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10191f;color:white;font:15px system-ui}main{margin:auto;max-width:760px;padding:18px}header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}button,select{border:1px solid #55737b;background:#192932;color:white;border-radius:8px;padding:9px;font:inherit}button{cursor:pointer}svg{display:block;width:100%;height:265px;touch-action:none;cursor:grab;background:radial-gradient(#253840,transparent 72%)}circle{cursor:pointer}small{color:#b6cbd1}output{font:13px monospace;color:#82efce;display:block;margin-top:14px}
+</style>
+<main><header><b>3D Landmarks</b><button>Reset View</button></header>
+<svg viewBox="-150 -135 300 270" aria-label="Rotatable point cloud"></svg>
+<footer><select aria-label="Landmark"></select><small>Drag to rotate</small></footer>
+<output></output></main>
+<script>
+const points=[[9, "View", -0.47146621153195833, -0.6468681132604559, 2.03810022065614], [10, "Menu", -0.3679070579611024, -0.6367308536716643, 1.8359563196770796], [11, "Share", -0.3698131940564715, -0.5970542000658438, 1.8266870583531476], [12, "Audio Jack", -0.35181783190088245, -0.48596265959459034, 1.964562339858845], [13, "D-pad Left", -0.43848848396497775, -0.5374773949176644, 1.9595991783693567], [14, "D-pad Right", -0.33922363132616307, -0.529785842675878, 1.7528506094279999]];
+const svg=document.querySelector('svg'),menu=document.querySelector('select');
+points.forEach(([id,name],i)=>menu.add(new Option(id+' · '+name,i)));
+const center=[2,3,4].map(k=>points.reduce((s,p)=>s+p[k],0)/points.length);
+let yaw,pitch,drag;
+function draw(){
+ const C=Math.cos,S=Math.sin;
+ function project(x,y,z){
+   const u=x*C(yaw)+z*S(yaw),v=z*C(yaw)-x*S(yaw);
+   return [510*u,510*(y*C(pitch)-v*S(pitch))];
+ }
+ let html='';
+ for(let i=-4;i<=4;i++){
+   for(const flip of [true,false]){
+     const edge=a=>flip?project(i*.03,.09,a):project(a,.09,i*.03);
+     const [x,y]=edge(-.12),[u,v]=edge(.12);
+     html+='<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#3d515a" fill="none"/>';
+   }
+ }
+ points.forEach(([id,name,...p],i)=>{
+   const [x,y]=project(...p.map((v,j)=>v-center[j]));
+   html+='<g transform="translate('+x+' '+y+')"><circle data-i="'+i+'" r="6" fill="'+(i===+menu.value?'#82efce':'#ff6358')+'"><title>'+name+'</title></circle><text x="8" y="-5" fill="white" font-size="12">'+id+'</text></g>';
+ });
+ svg.innerHTML=html;
+ document.querySelector('output').textContent=points[menu.value].slice(2).map((x,i)=>'XYZ'[i]+' '+x.toFixed(3)).join('  ');
+}
+function reset(){yaw=.32;pitch=-.55;menu.value=0;draw()}
+svg.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pitch];svg.setPointerCapture(e.pointerId);if(e.target.dataset.i){menu.value=e.target.dataset.i;draw()}};
+svg.onpointermove=e=>{if(drag){yaw=drag[2]+(e.clientX-drag[0])*.012;pitch=drag[3]-(e.clientY-drag[1])*.012;draw()}};
+svg.onlostpointercapture=()=>drag=null;
+menu.onchange=draw;document.querySelector('button').onclick=reset;reset();
+</script></html>

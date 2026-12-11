@@ -32,4 +32,4 @@ The audio jack lands at approximately (−0.352, −0.486, 1.965). These are rel
 
 ## Camera Calibration
 
-The demo uses the saved matrix because the original checkerboard photos are unavailable. To calibrate another camera, print [the target](data/checkerboard.pdf), photograph it from multiple angles, install opencv-python and run `python calibrate.py path/to/photos`. This writes new_calibration.npz separately. Use matching full-resolution pixel observations if you switch cameras.
+The demo uses the saved matrix because the original checkerboard photos are unavailable. To calibrate another camera, print [the target](data/checkerboard.svg), photograph it from multiple angles, install opencv-python and run `python calibrate.py path/to/photos`. This writes new_calibration.npz separately. Use matching full-resolution pixel observations if you switch cameras.
